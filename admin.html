@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Application Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--r-lg); padding: 20px; }
+    .stat-card-num { font-family: var(--display); font-size: 2rem; font-weight: 700; margin-bottom: 4px; }
+    .stat-card-label { font-size: 0.78rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.1em; }
+    .tab-bar { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--card-border); border-radius: 100px; padding: 4px; margin-bottom: 24px; width: fit-content; }
+    .tab-btn { padding: 8px 20px; border-radius: 100px; font-size: 0.85rem; font-weight: 500; color: var(--text2); transition: all var(--t); cursor: pointer; }
+    .tab-btn.active { background: var(--bg2); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+    .search-bar { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--r-md); padding: 10px 16px; color: var(--text); font-size: 0.9rem; outline: none; transition: border-color var(--t); width: 280px; }
+    .search-bar:focus { border-color: var(--purple); }
+    .search-bar::placeholder { color: var(--text3); }
+    .detail-modal {
+      position: fixed; inset: 0; background: rgba(7,7,17,0.9); backdrop-filter: blur(12px);
+      z-index: 200; display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .detail-modal.open { display: flex; }
+    .detail-box { background: var(--bg2); border: 1px solid var(--card-border); border-radius: var(--r-xl); padding: 36px; max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto; }
+    .detail-row { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.88rem; }
+    .detail-key { color: var(--text3); min-width: 120px; flex-shrink: 0; font-family: var(--mono); font-size: 0.78rem; }
+    .detail-val { color: var(--text); }
+    .empty-state { text-align: center; padding: 60px 24px; }
+    .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { color: var(--text3); font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .stat-cards { grid-template-columns: repeat(2, 1fr); }
+      .admin-table { font-size: 0.78rem; }
+      .admin-table td:nth-child(3), .admin-table th:nth-child(3), .admin-table td:nth-child(5), .admin-table th:nth-child(5) { display: none; }
+    }
+    @media (max-width: 480px) { .stat-cards { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<!-- PASSWORD GATE -->
+<div class="password-gate" id="passwordGate">
+  <div class="password-card anim-scale-in">
+    <div class="password-icon">🔐</div>
+    <h2 class="title mb-sm">Admin Access</h2>
+    <p style="color: var(--text2); font-size: 0.9rem; margin-bottom: 24px;">This area is restricted to the reviewer (me). Enter the password to continue.</p>
+    <div class="form-group">
+      <input class="form-input" type="password" id="pwInput" placeholder="Password" onkeydown="if(event.key==='Enter') checkPw()">
+    </div>
+    <div id="pwError" style="display: none; color: var(--red); font-size: 0.82rem; margin-top: -8px; margin-bottom: 12px;">Incorrect password. Try again.</div>
+    <button class="btn btn-primary" style="width: 100%;" onclick="checkPw()">Enter &rarr;</button>
+    <p style="font-size: 0.72rem; color: var(--text3); margin-top: 16px;">Hint: it's the default one. Check the code if you forgot.</p>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD (hidden until login) -->
+<div id="adminContent" style="display: none;">
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">Richard <span>✦</span> <span style="font-size: 0.7rem; color: var(--text3); font-weight: 400; margin-left: 8px; font-family: var(--mono);">admin</span></a>
+      <div class="nav-links">
+        <a href="about.html">About</a>
+        <a href="waitlist.html">Waitlist</a>
+        <a href="apply.html" class="btn-nav">Apply Page</a>
+      </div>
+      <button class="nav-toggle" onclick="toggleNav()"><span></span><span></span><span></span></button>
+    </div>
+    <div class="nav-mobile" id="mobileNav">
+      <a href="about.html">About</a>
+      <a href="waitlist.html">Waitlist</a>
+      <a href="apply.html">Apply Page</a>
+    </div>
+  </nav>
+
+  <!-- Detail modal -->
+  <div class="detail-modal" id="detailModal" onclick="closeModal(event)">
+    <div class="detail-box" id="detailBox"></div>
+  </div>
+
+  <div class="page-wrap content-wrap">
+    <section class="section" style="padding-top: 48px;">
+      <div class="container">
+
+        <div class="flex-between mb-lg anim-fade-up" style="flex-wrap: wrap; gap: 16px;">
+          <div>
+            <span class="label" style="color: var(--purple);">Admin Portal</span>
+            <h1 class="headline mt-sm">Application Dashboard</h1>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="logout()">Log out</button>
+        </div>
+
+        <!-- Stat overview cards -->
+        <div class="stat-cards anim-fade-up delay-1" id="statCards"></div>
+
+        <!-- Tabs + search -->
+        <div class="flex-between anim-fade-up delay-2" style="flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
+          <div class="tab-bar" id="tabBar">
+            <div class="tab-btn active" onclick="switchTab('applications', this)">Applications</div>
+            <div class="tab-btn" onclick="switchTab('waitlist', this)">Waitlist</div>
+          </div>
+          <input class="search-bar" type="text" id="searchInput" placeholder="Search by name or email..." oninput="renderTable()">
+        </div>
+
+        <!-- Table wrapper -->
+        <div class="card anim-fade-up delay-3" style="padding: 0; overflow: hidden;">
+          <div class="admin-table-wrap" id="tableWrap"></div>
+        </div>
+
+        <!-- Bulk actions -->
+        <div class="flex gap-sm mt-md anim-fade-up delay-4" style="flex-wrap: wrap;">
+          <button class="btn btn-outline btn-sm" onclick="clearAll()">&#128465; Clear All Data</button>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()">&#8659; Export CSV</button>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer content-wrap">
+    <div class="container">
+      <p style="color: var(--text3); font-size: 0.78rem;">Admin view &bull; Data stored in localStorage &bull; <a href="index.html">Back to site</a></p>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // ---- CHANGE PASSWORD HERE ----
+  const ADMIN_PW = 'gf2026';
+  // --------------------------------
+
+  let currentTab = 'applications';
+
+  function toggleNav() { document.getElementById('mobileNav').classList.toggle('open'); }
+
+  function checkPw() {
+    const val = document.getElementById('pwInput').value;
+    if (val === ADMIN_PW) {
+      document.getElementById('passwordGate').style.display = 'none';
+      document.getElementById('adminContent').style.display = 'block';
+      renderAll();
+    } else {
+      document.getElementById('pwError').style.display = 'block';
+      document.getElementById('pwInput').value = '';
+      document.getElementById('pwInput').focus();
+    }
+  }
+
+  function logout() {
+    document.getElementById('adminContent').style.display = 'none';
+    document.getElementById('passwordGate').style.display = 'flex';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwError').style.display = 'none';
+  }
+
+  function getSubmissions() { return JSON.parse(localStorage.getItem('gf_submissions') || '[]'); }
+  function getWaitlist() { return JSON.parse(localStorage.getItem('gf_waitlist') || '[]'); }
+  function saveSubmissions(d) { localStorage.setItem('gf_submissions', JSON.stringify(d)); }
+  function saveWaitlist(d) { localStorage.setItem('gf_waitlist', JSON.stringify(d)); }
+
+  function renderAll() { renderStats(); renderTable(); }
+
+  function renderStats() {
+    const apps = getSubmissions();
+    const wl = getWaitlist();
+    const pending = apps.filter(a => a.status === 'pending').length;
+    const approved = apps.filter(a => a.status === 'approved').length;
+    const avgScore = apps.length ? Math.round(apps.reduce((s,a) => s + (a.score||0), 0) / apps.length) : 0;
+
+    document.getElementById('statCards').innerHTML = `
+      <div class="stat-card"><div class="stat-card-num" style="color:var(--purple)">${apps.length}</div><div class="stat-card-label">Total Applications</div></div>
+      <div class="stat-card"><div class="stat-card-num" style="color:var(--yellow)">${pending}</div><div class="stat-card-label">Pending Review</div></div>
+      <div class="stat-card"><div class="stat-card-num" style="color:var(--green)">${approved}</div><div class="stat-card-label">Approved</div></div>
+      <div class="stat-card"><div class="stat-card-num" style="color:var(--cyan)">${wl.length}</div><div class="stat-card-label">On Waitlist</div></div>
+    `;
+  }
+
+  function switchTab(tab, el) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    renderTable();
+  }
+
+  function renderTable() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const wrap = document.getElementById('tableWrap');
+
+    if (currentTab === 'applications') {
+      let data = getSubmissions();
+      if (q) data = data.filter(r => (r.name+r.email).toLowerCase().includes(q));
+      if (!data.length) {
+        wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>${q ? 'No results match your search.' : 'No applications yet. Share the site!'}</p></div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <table class="admin-table">
+          <thead><tr>
+            <th>Name</th><th>Email</th><th>Submitted</th><th>Score</th><th>Dogs?</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="appTableBody"></tbody>
+        </table>`;
+      const tbody = document.getElementById('appTableBody');
+      data.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="color:var(--text); font-weight:500; cursor:pointer;" onclick="showDetail(${row.id})">${esc(row.name)}</td>
+          <td>${esc(row.email)}</td>
+          <td>${esc(row.submitted)}</td>
+          <td><span style="font-family:var(--mono); color:${scoreColor(row.score)}">${row.score || '—'}%</span></td>
+          <td>${row.dogs === 'yes' ? '<span style="color:var(--green)">Yes ✓</span>' : row.dogs === 'no' ? '<span style="color:var(--red)">No ✗</span>' : '<span style="color:var(--text3)">—</span>'}</td>
+          <td><span class="status-badge status-${row.status}">${row.status}</span></td>
+          <td>
+            <div class="flex gap-sm" style="flex-wrap:nowrap;">
+              <button class="btn-approve" onclick="setStatus(${row.id},'approved','applications')">Approve</button>
+              <button class="btn-hold" onclick="setStatus(${row.id},'hold','applications')">Hold</button>
+              <button class="btn-deny" onclick="setStatus(${row.id},'denied','applications')">Deny</button>
+            </div>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    } else {
+      let data = getWaitlist();
+      if (q) data = data.filter(r => (r.name+r.email).toLowerCase().includes(q));
+      if (!data.length) {
+        wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>${q ? 'No results match your search.' : 'No waitlist entries yet.'}</p></div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <table class="admin-table">
+          <thead><tr>
+            <th>Name</th><th>Email</th><th>Tier</th><th>Requested Date</th><th>Submitted</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="wlTableBody"></tbody>
+        </table>`;
+      const tbody = document.getElementById('wlTableBody');
+      data.forEach(row => {
+        const tr = document.createElement('tr');
+        const tierColors = { bronze: '#cd7f32', silver: '#b4b4c8', gold: '#ffd700' };
+        const t = row.tier || 'bronze';
+        tr.innerHTML = `
+          <td style="color:var(--text); font-weight:500">${esc(row.name)}</td>
+          <td>${esc(row.email)}</td>
+          <td><span style="color:${tierColors[t] || 'var(--text2)'}; font-weight:600; text-transform: capitalize;">${t}</span></td>
+          <td style="font-family:var(--mono); font-size:0.82rem;">${esc(row.date)}</td>
+          <td>${esc(row.submitted)}</td>
+          <td><span class="status-badge status-${row.status || 'pending'}">${row.status || 'waitlisted'}</span></td>
+          <td>
+            <div class="flex gap-sm" style="flex-wrap:nowrap;">
+              <button class="btn-approve" onclick="setStatus(${row.id},'confirmed','waitlist')">Confirm</button>
+              <button class="btn-deny" onclick="setStatus(${row.id},'cancelled','waitlist')">Cancel</button>
+            </div>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+  }
+
+  function scoreColor(s) {
+    if (!s) return 'var(--text3)';
+    if (s >= 80) return 'var(--green)';
+    if (s >= 60) return 'var(--cyan)';
+    if (s >= 40) return 'var(--yellow)';
+    return 'var(--red)';
+  }
+
+  function setStatus(id, status, type) {
+    if (type === 'applications') {
+      const data = getSubmissions();
+      const idx = data.findIndex(r => r.id === id);
+      if (idx > -1) { data[idx].status = status; saveSubmissions(data); }
+    } else {
+      const data = getWaitlist();
+      const idx = data.findIndex(r => r.id === id);
+      if (idx > -1) { data[idx].status = status; saveWaitlist(data); }
+    }
+    renderAll();
+  }
+
+  function showDetail(id) {
+    const row = getSubmissions().find(r => r.id === id);
+    if (!row) return;
+    const fields = [
+      ['Name', row.name], ['Email', row.email], ['Location', row.location || '—'],
+      ['Headline', row.headline || '—'], ['Submitted', row.submitted],
+      ['Compatibility', `${row.score || '—'}%`], ['Dogs?', row.dogs || '—'],
+      ['Texting style', row.texting || '—'], ['Sleep temp', row.temp ? row.temp + '°F' : '—'],
+      ['Aux cord tolerance', row.aux || '—'], ['Conflict style', row.conflict || '—'],
+      ['Internet drama', row.drama || '—'], ['IKEA response', row.ikea || '—'],
+      ['Status', row.status]
+    ];
+    const rows = fields.map(([k,v]) => `<div class="detail-row"><div class="detail-key">${k}</div><div class="detail-val">${esc(String(v))}</div></div>`).join('');
+    document.getElementById('detailBox').innerHTML = `
+      <div class="flex-between mb-md">
+        <h3 class="title">${esc(row.name)}</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModalBtn()">&#10005;</button>
+      </div>
+      ${rows}
+      <div class="flex gap-sm mt-md">
+        <button class="btn-approve" onclick="setStatus(${row.id},'approved','applications'); closeModalBtn()">Approve</button>
+        <button class="btn-hold" onclick="setStatus(${row.id},'hold','applications'); closeModalBtn()">Hold</button>
+        <button class="btn-deny" onclick="setStatus(${row.id},'denied','applications'); closeModalBtn()">Deny</button>
+      </div>
+    `;
+    document.getElementById('detailModal').classList.add('open');
+  }
+
+  function closeModal(e) { if (e.target === document.getElementById('detailModal')) closeModalBtn(); }
+  function closeModalBtn() { document.getElementById('detailModal').classList.remove('open'); }
+
+  function clearAll() {
+    if (!confirm('Delete all data? This cannot be undone.')) return;
+    localStorage.removeItem('gf_submissions');
+    localStorage.removeItem('gf_waitlist');
+    renderAll();
+  }
+
+  function exportCSV() {
+    const data = currentTab === 'applications' ? getSubmissions() : getWaitlist();
+    if (!data.length) { alert('No data to export.'); return; }
+    const keys = Object.keys(data[0]);
+    const rows = [keys.join(','), ...data.map(r => keys.map(k => `"${String(r[k]||'').replace(/"/g,'""')}"`).join(','))];
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${currentTab}_${Date.now()}.csv`;
+    a.click();
+  }
+
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>

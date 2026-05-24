@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Deep-Dive Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .quiz-card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--r-xl); padding: 36px; margin-bottom: 24px; }
+    .quiz-q { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; line-height: 1.5; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-option {
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--r-md);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all var(--t);
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .quiz-option:hover { background: var(--card-hover); border-color: rgba(255,255,255,0.14); }
+    .quiz-option.selected { border-color: var(--purple); background: rgba(177,78,255,0.08); color: var(--text); }
+    .quiz-option-key { width: 24px; height: 24px; border-radius: 6px; background: rgba(255,255,255,0.06); border: 1px solid var(--card-border); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; font-family: var(--mono); flex-shrink: 0; margin-top: 1px; }
+    .quiz-option.selected .quiz-option-key { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+    /* Red/Green Flag Game */
+    .game-area { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    .game-statement-area { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .drop-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .tap-btns { display: flex; gap: 12px; justify-content: center; }
+    .game-counter { text-align: center; font-family: var(--mono); font-size: 0.85rem; color: var(--text3); }
+    .feedback-bubble {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: var(--bg2);
+      border: 1px solid var(--card-border);
+      border-radius: var(--r-xl);
+      padding: 20px 32px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-align: center;
+      z-index: 150;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      max-width: 280px;
+    }
+    .feedback-bubble.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .aux-input { width: 100%; }
+    .song-input-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) {
+      .drop-zones { grid-template-columns: 1fr 1fr; }
+      .song-input-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<div class="feedback-bubble" id="feedbackBubble"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Richard <span>✦</span></a>
+    <div class="nav-links">
+      <a href="about.html" class="active">About</a>
+      <a href="waitlist.html">Waitlist</a>
+      <a href="apply.html" class="btn-nav">Apply Now</a>
+    </div>
+    <button class="nav-toggle" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </div>
+  <div class="nav-mobile" id="mobileNav">
+    <a href="about.html">About</a>
+    <a href="waitlist.html">Waitlist</a>
+    <a href="apply.html">Apply Now</a>
+  </div>
+</nav>
+
+<div class="page-wrap content-wrap">
+  <section class="section" style="padding-top: 60px;">
+    <div class="container" style="max-width: 760px;">
+
+      <div class="text-center mb-lg anim-fade-up">
+        <span class="badge badge-purple mb-md" style="display: inline-flex; margin-bottom: 16px;">Skip the Small Talk</span>
+        <h1 class="headline mb-sm">The Deep-Dive</h1>
+        <p style="color: var(--text2);">A psychology-adjacent quiz that gets to the point faster than "what do you do for work".</p>
+      </div>
+
+      <!-- ============ SCENARIO QUESTIONS ============ -->
+      <div class="quiz-card anim-fade-up delay-1">
+        <div class="label mb-sm" style="color: var(--purple);">Scenario Assessment</div>
+        <h2 class="title mb-md">Situational Judgment Test</h2>
+
+        <div style="margin-bottom: 28px;">
+          <div class="quiz-q">Q1: We are at the grocery store. We need one specific ingredient for a recipe we've been planning all day. The store is out of it. What is your move?</div>
+          <div class="quiz-options" id="q1">
+            <div class="quiz-option" onclick="pickOption(this, 'q1', 'a')">
+              <div class="quiz-option-key">A</div>
+              <span>We pivot. I already have three alternative recipes loaded in my head. This is fine.</span>
+            </div>
+            <div class="quiz-option" onclick="pickOption(this, 'q1', 'b')">
+              <div class="quiz-option-key">B</div>
+              <span>We drive to the other grocery store. There is always another store. I will not be defeated by a supply chain issue.</span>
+            </div>
+            <div class="quiz-option" onclick="pickOption(this, 'q1', 'c')">
+              <div class="quiz-option-key">C</div>
+              <span>Order takeout. The recipe was aspirational anyway. We both knew this.</span>
+            </div>
+            <div class="quiz-option" onclick="pickOption(this, 'q1', 'd')">
+              <div class="quiz-option-key">D</div>
+              <span>I need a moment. Give me five minutes in the car to process the disappointment. Then we pivot.</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 28px;">
+          <div class="quiz-q">Q2: It's Sunday. No plans. Ideal scenario?</div>
+          <div class="quiz-options" id="q2">
+            <div class="quiz-option" onclick="pickOption(this, 'q2', 'a')">
+              <div class="quiz-option-key">A</div>
+              <span>Absolute silence. Nothing on the calendar. That IS the plan.</span>
+            </div>
+            <div class="quiz-option" onclick="pickOption(this, 'q2', 'b')">
+              <div class="quiz-option-key">B</div>
+              <span>Lazy morning, then a walk somewhere with good coffee, then back to nothing.</span>
+            </div>
+            <div class="quiz-option" onclick="pickOption(this, 'q2', 'c')">
+              <div class="quiz-option-key">C</div>
+              <span>We need brunch. The day doesn't start without a destination.</span>
+            </div>
+            <div class="quiz-option" onclick="pickOption(this, 'q2', 'd')">
+              <div class="quiz-option-key">D</div>
+              <span>Spontaneous road trip to somewhere within two hours. No hotel booked. Living.</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="quiz-q">Q3: I put something on and say "you'll love this." You hate the first 10 minutes. You:</div>
+          <div class="quiz-options" id="q3">
+            <div class="quiz-option" onclick="pickOption(this, 'q3', 'a')">
+              <div class="quiz-option-key">A</div>
+              <span>Give it until the 20-minute mark. I gave my word.</span>
+            </div>
+            <div class="quiz-option" onclick="pickOption(this, 'q3', 'b')">
+              <div class="quiz-option-key">B</div>
+              <span>Ask one question to show I'm engaged, then quietly check my phone.</span>
+            </div>
+            <div class="quiz-option" onclick="pickOption(this, 'q3', 'c')">
+              <div class="quiz-option-key">C</div>
+              <span>Fully commit and end up liking it. This has happened to me before and I accept it.</span>
+            </div>
+            <div class="quiz-option" onclick="pickOption(this, 'q3', 'd')">
+              <div class="quiz-option-key">D</div>
+              <span>Openly say I'm not feeling it, negotiate a new pick, and we compromise with something else.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ AUX CORD TEST ============ -->
+      <div class="quiz-card anim-fade-up delay-2">
+        <div class="label mb-sm" style="color: var(--cyan);">The Aux Cord Test</div>
+        <h2 class="title mb-md">Music Compatibility Screening</h2>
+        <p style="color: var(--text2); margin-bottom: 24px; font-size: 0.95rem;">Name 3 songs that are guaranteed to shift the vibe in the car. No wrong answers. (Some wrong answers.) This is very important data.</p>
+
+        <div class="song-input-row mb-md">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Song 1</label>
+            <input class="form-input" type="text" id="song1" placeholder="Track name — Artist">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Song 2</label>
+            <input class="form-input" type="text" id="song2" placeholder="Track name — Artist">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Song 3</label>
+            <input class="form-input" type="text" id="song3" placeholder="Track name — Artist">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="songNote">Optional: Describe the vibe you're going for</label>
+          <input class="form-input" type="text" id="songNote" placeholder="e.g. 'windows down, golden hour, no one talking' or 'absolute chaos, maximum energy'">
+        </div>
+      </div>
+
+      <!-- ============ RED FLAG / GREEN FLAG GAME ============ -->
+      <div class="quiz-card anim-fade-up delay-3">
+        <div class="label mb-sm" style="color: var(--pink);">Interactive Module</div>
+        <h2 class="title mb-md">Red Flag / Green Flag</h2>
+        <p style="color: var(--text2); margin-bottom: 24px; font-size: 0.95rem;">A statement will appear. You decide: red flag or green flag. Drag it on desktop, tap a button on mobile. Try to get through all 10.</p>
+
+        <!-- Score -->
+        <div class="game-score mb-md" id="gameScore">
+          <div class="score-item"><div class="score-num score-red" id="redCount">0</div><div style="font-size:0.78rem; color:var(--text3);">Red flags</div></div>
+          <div style="color: var(--text3); font-size: 1.5rem; align-self: center;">/</div>
+          <div class="score-item"><div class="score-num score-green" id="greenCount">0</div><div style="font-size:0.78rem; color:var(--text3);">Green flags</div></div>
+        </div>
+
+        <div class="game-counter mb-md" id="gameCounter">Statement 1 of 10</div>
+
+        <div class="game-area" id="gameArea">
+          <!-- Statement card -->
+          <div class="game-statement-area">
+            <div
+              class="game-statement"
+              id="gameStatement"
+              draggable="true"
+              style="width: 100%;"
+            >Loading...</div>
+          </div>
+
+          <!-- Drop zones (desktop) -->
+          <div class="drop-zones">
+            <div class="drop-zone drop-zone-red" id="dropRed">
+              <div class="drop-zone-emoji">🚩</div>
+              <div class="drop-zone-label">Red Flag</div>
+            </div>
+            <div class="drop-zone drop-zone-green" id="dropGreen">
+              <div class="drop-zone-emoji">🟢</div>
+              <div class="drop-zone-label">Green Flag</div>
+            </div>
+          </div>
+
+          <!-- Tap buttons (mobile-friendly) -->
+          <div class="tap-btns mt-sm">
+            <button class="btn btn-sm" onclick="castVote('red')" style="background: rgba(255,77,109,0.15); color: var(--red); border: 1px solid rgba(255,77,109,0.3); border-radius: 100px;">🚩 Red Flag</button>
+            <button class="btn btn-sm" onclick="castVote('green')" style="background: rgba(0,255,136,0.15); color: var(--green); border: 1px solid rgba(0,255,136,0.3); border-radius: 100px;">🟢 Green Flag</button>
+          </div>
+        </div>
+
+        <!-- Game over state -->
+        <div id="gameOver" style="display: none; text-align: center; padding: 24px 0;">
+          <div style="font-size: 2.5rem; margin-bottom: 12px;">&#127937;</div>
+          <h3 class="title mb-sm">Assessment Complete</h3>
+          <div id="gameOverMsg" style="color: var(--text2); margin-bottom: 20px;"></div>
+          <button class="btn btn-outline btn-sm" onclick="resetGame()">Play Again</button>
+        </div>
+      </div>
+
+      <!-- ============ CTA ============ -->
+      <div class="text-center anim-fade-up delay-4" style="padding: 20px 0 40px;">
+        <p style="color: var(--text2); margin-bottom: 20px;">Ready to make it official?</p>
+        <div class="flex-center gap-md" style="flex-wrap: wrap;">
+          <a href="apply.html" class="btn btn-primary btn-lg">Submit Full Application</a>
+          <a href="waitlist.html" class="btn btn-outline">Join the Waitlist</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer content-wrap">
+  <div class="container">
+    <p>Made with way too much thought &bull; <a href="admin.html" style="color: var(--text3);">&#9679;</a></p>
+    <p style="margin-top: 6px;"><a href="index.html">Home</a> &bull; <a href="apply.html">Apply</a> &bull; <a href="waitlist.html">Waitlist</a></p>
+  </div>
+</footer>
+
+<script>
+  function toggleNav() { document.getElementById('mobileNav').classList.toggle('open'); }
+
+  // Quiz option picker
+  function pickOption(el, groupId, val) {
+    const group = document.getElementById(groupId);
+    group.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // ---- RED FLAG / GREEN FLAG GAME ----
+  const statements = [
+    { text: "I text back 4 days late, but it's a full paragraph update with context.", redFeedback: "Okay but... the paragraph is appreciated?", greenFeedback: "Absolutely valid. Quality > speed." },
+    { text: "I have very strong opinions about how to load a dishwasher.", redFeedback: "This energy in the kitchen... could be a lot.", greenFeedback: "Someone has to care about this. It's them." },
+    { text: "I watch the same TV show on repeat for literally 3 years straight.", redFeedback: "No new content? No character growth?", greenFeedback: "Comfort TV is a love language." },
+    { text: "I always remember everyone's exact coffee and food orders.", redFeedback: "That's a concerning amount of brain space...", greenFeedback: "This is peak act of service. Marry them immediately." },
+    { text: "I say 'we should do this more often' then disappear for 6 months.", redFeedback: "Classic. Very classic.", greenFeedback: "...they're consistent at least?" },
+    { text: "I have a bedtime playlist with 400+ songs that I update weekly.", redFeedback: "400 songs? They're up until 4 AM.", greenFeedback: "This person is thoughtful AND curated. Hire them." },
+    { text: "I read the entire menu out loud at restaurants.", redFeedback: "Extremely chaotic. Beautiful chaos, but chaos.", greenFeedback: "They're doing the research. We appreciate them." },
+    { text: "I send voice notes that are longer than 3 minutes.", redFeedback: "Three minutes?? Just call me??", greenFeedback: "They wanted you to hear the full context. Romantic." },
+    { text: "I know the names of all the baristas at my local coffee shop.", redFeedback: "They are there too often. Red flag on the caffeine.", greenFeedback: "Community builder. Loyal. Respectful of service workers." },
+    { text: "I start every morning by checking if there are any ongoing internet arguments I need to catch up on.", redFeedback: "This person is powered by drama. I respect it. I fear it.", greenFeedback: "Staying informed. Culturally aware. A little chaotic but aware." }
+  ];
+
+  let currentIdx = 0;
+  let redCount = 0;
+  let greenCount = 0;
+
+  function loadStatement() {
+    if (currentIdx >= statements.length) {
+      endGame();
+      return;
+    }
+    const stmt = statements[currentIdx];
+    const el = document.getElementById('gameStatement');
+    el.style.opacity = '0';
+    el.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+      el.textContent = stmt.text;
+      el.style.opacity = '1';
+      el.style.transform = 'scale(1)';
+      el.style.transition = 'opacity 0.25s, transform 0.25s';
+    }, 150);
+    document.getElementById('gameCounter').textContent = `Statement ${currentIdx + 1} of ${statements.length}`;
+  }
+
+  function castVote(type) {
+    if (currentIdx >= statements.length) return;
+    const stmt = statements[currentIdx];
+    const msg = type === 'red' ? stmt.redFeedback : stmt.greenFeedback;
+    const emoji = type === 'red' ? '🚩' : '🟢';
+    if (type === 'red') { redCount++; document.getElementById('redCount').textContent = redCount; }
+    else { greenCount++; document.getElementById('greenCount').textContent = greenCount; }
+    showFeedback(`${emoji} ${msg}`);
+    currentIdx++;
+    setTimeout(loadStatement, 1100);
+  }
+
+  function showFeedback(msg) {
+    const fb = document.getElementById('feedbackBubble');
+    fb.textContent = msg;
+    fb.classList.add('show');
+    setTimeout(() => fb.classList.remove('show'), 900);
+  }
+
+  function endGame() {
+    document.getElementById('gameArea').style.display = 'none';
+    document.getElementById('gameCounter').style.display = 'none';
+    const over = document.getElementById('gameOver');
+    over.style.display = 'block';
+    let msg = '';
+    const total = redCount + greenCount;
+    const greenRatio = greenCount / total;
+    if (greenRatio >= 0.8) msg = `${greenCount} green flags. You either have very healthy takes or you're very forgiving. Both are beautiful.`;
+    else if (greenRatio >= 0.5) msg = `${greenCount} green, ${redCount} red. A realistic, nuanced perspective. Respect.`;
+    else if (greenRatio >= 0.3) msg = `${redCount} red flags. You've been through it. We appreciate the discernment.`;
+    else msg = `${redCount} red flags. You are either very selective or you've had a very specific ex. Either way, valid.`;
+    document.getElementById('gameOverMsg').textContent = msg;
+  }
+
+  function resetGame() {
+    currentIdx = 0; redCount = 0; greenCount = 0;
+    document.getElementById('redCount').textContent = '0';
+    document.getElementById('greenCount').textContent = '0';
+    document.getElementById('gameOver').style.display = 'none';
+    document.getElementById('gameArea').style.display = 'grid';
+    document.getElementById('gameCounter').style.display = 'block';
+    loadStatement();
+  }
+
+  // Drag and drop (desktop)
+  const stmt = document.getElementById('gameStatement');
+  stmt.addEventListener('dragstart', e => {
+    stmt.classList.add('dragging');
+    e.dataTransfer.setData('text/plain', 'stmt');
+  });
+  stmt.addEventListener('dragend', () => stmt.classList.remove('dragging'));
+
+  ['dropRed','dropGreen'].forEach(id => {
+    const zone = document.getElementById(id);
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('drag-over');
+      castVote(id === 'dropRed' ? 'red' : 'green');
+    });
+  });
+
+  // Init
+  loadStatement();
+</script>
+</body>
+</html>

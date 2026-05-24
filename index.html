@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Richard — Now Accepting Applications</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Background glows -->
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Richard <span>✦</span></a>
+    <div class="nav-links">
+      <a href="about.html">About</a>
+      <a href="waitlist.html">Waitlist</a>
+      <a href="apply.html" class="btn-nav">Apply Now</a>
+    </div>
+    <button class="nav-toggle" onclick="toggleNav()" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav-mobile" id="mobileNav">
+    <a href="about.html">About</a>
+    <a href="waitlist.html">Waitlist</a>
+    <a href="apply.html">Apply Now</a>
+  </div>
+</nav>
+
+<div class="page-wrap content-wrap">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="section" style="padding-top: 100px; padding-bottom: 80px;">
+    <div class="container">
+      <div class="text-center">
+
+        <div class="mb-md anim-fade-up">
+          <span class="badge badge-pink badge-pulse">Now Accepting Applications &bull; Season 2026</span>
+        </div>
+
+        <h1 class="display mb-md anim-fade-up delay-1">
+          Looking for Someone to<br>
+          <span class="gradient-text">Split the Aux Cord With.</span>
+        </h1>
+
+        <p class="anim-fade-up delay-2" style="font-size: 1.1rem; color: var(--text2); max-width: 580px; margin: 0 auto 32px;">
+          Candidate must be willing to debate movie opinions at 1&nbsp;AM, tolerate aggressive playlist curation,
+          and occasionally pretend to enjoy hiking.
+        </p>
+
+        <div class="flex-center gap-md mb-lg anim-fade-up delay-3" style="flex-wrap: wrap;">
+          <a href="apply.html" class="btn btn-primary btn-lg">Apply Now &rarr;</a>
+          <a href="waitlist.html" class="btn btn-outline btn-lg">View Waitlist</a>
+        </div>
+
+        <!-- Floating stat chips -->
+        <div class="flex-center gap-md anim-fade-up delay-4" style="flex-wrap: wrap;">
+          <span class="floater" style="animation-delay: 0s; color: var(--cyan);">&#9733; Texts back (eventually)</span>
+          <span class="floater" style="animation-delay: 0.8s; color: var(--purple);">&#9835; Excellent taste in music</span>
+          <span class="floater" style="animation-delay: 1.4s; color: var(--pink);">&#9829; Lovability Index: 87%</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="neon-divider"></div>
+
+  <!-- ===================== WHY CHOOSE ME ===================== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header anim-fade-up">
+        <span class="label">The Value Proposition</span>
+        <h2 class="headline mt-sm">Why Choose Me?</h2>
+        <p>A curated selection of competitive advantages. Results may vary.</p>
+      </div>
+
+      <div class="bento-grid">
+
+        <div class="card card-glow-pink anim-fade-up delay-1" style="grid-column: span 2;">
+          <div class="label mb-sm" style="color: var(--pink);">Core Competency #1</div>
+          <h3 class="title mb-sm">Spotify Auditor &amp; Playlist Architect</h3>
+          <p style="color: var(--text2); font-size: 0.95rem;">Maintains a playlist for every possible mood, season, and existential crisis. Morning commute, late-night spiral, "pretending to be okay" — covered. Will also judge your playlists, but lovingly.</p>
+          <div class="flex gap-sm mt-md" style="flex-wrap: wrap;">
+            <span class="badge badge-pink">2,400+ songs curated</span>
+            <span class="badge badge-purple">Every vibe catalogued</span>
+          </div>
+        </div>
+
+        <div class="card card-glow-purple anim-fade-up delay-2">
+          <div class="label mb-sm" style="color: var(--purple);">Core Competency #2</div>
+          <h3 class="title mb-sm">Culinary Specialist</h3>
+          <p style="color: var(--text2); font-size: 0.9rem; margin-top: 8px;">Cooks <em>exactly</em> 3 gourmet meals flawlessly. Does not take requests outside the menu. Quality over quantity.</p>
+          <p style="color: var(--text3); font-size: 0.8rem; margin-top: 12px; font-style: italic;">*Menu subject to revision pending grocery availability.</p>
+        </div>
+
+        <div class="card card-glow-cyan anim-fade-up delay-3">
+          <div class="label mb-sm" style="color: var(--cyan);">Core Competency #3</div>
+          <h3 class="title mb-sm">Response Metrics</h3>
+          <p style="color: var(--text2); font-size: 0.9rem; margin-top: 8px;">Texts back within a reasonable window*. Guaranteed paragraph response when the vibe is right.</p>
+          <p style="color: var(--text3); font-size: 0.8rem; margin-top: 12px; font-style: italic;">*"Reasonable" defined internally. Benchmarks available on request.</p>
+        </div>
+
+        <div class="card anim-fade-up delay-4">
+          <div class="label mb-sm">Core Competency #4</div>
+          <h3 class="title mb-sm">Dog Tax Compliance</h3>
+          <p style="color: var(--text2); font-size: 0.9rem; margin-top: 8px;">Will always, without exception, acknowledge your dog. Photo and name required within first 24 hours of contact.</p>
+        </div>
+
+        <div class="card card-glow-pink anim-fade-up delay-5" style="grid-column: span 2;">
+          <div class="label mb-sm" style="color: var(--pink);">Core Competency #5</div>
+          <h3 class="title mb-sm">Crisis Management &amp; Emotional Support</h3>
+          <p style="color: var(--text2); font-size: 0.95rem;">Trained in: "that's not what she meant", "I think the WiFi is down", and "we can figure this out together". Response time for genuine emergencies: immediate. Response time for minor complaints about coworkers: also immediate, with commentary.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="neon-divider"></div>
+
+  <!-- ===================== STATS BLOCK ===================== -->
+  <section class="section">
+    <div class="container">
+      <div style="max-width: 700px; margin: 0 auto;">
+        <div class="section-header anim-fade-up">
+          <span class="label">Character Sheet</span>
+          <h2 class="headline mt-sm">Current Stats</h2>
+          <p>Live data. Updated occasionally when I remember.</p>
+        </div>
+
+        <div class="card anim-fade-up delay-1" style="border-color: rgba(177,78,255,0.2); background: rgba(177,78,255,0.03);">
+          <div class="flex-between mb-md" style="flex-wrap: wrap; gap: 12px;">
+            <div>
+              <div class="label" style="color: var(--purple);">Player Profile</div>
+              <div style="font-family: var(--mono); font-size: 0.85rem; color: var(--text3); margin-top: 4px;">Class: Hopeless Romantic / Playlist Nerd</div>
+            </div>
+            <span class="badge badge-green badge-pulse">Online</span>
+          </div>
+
+          <div class="stat-bar-wrap">
+            <div class="stat-bar-header">
+              <span class="stat-bar-name">HEIGHT</span>
+              <span class="stat-bar-val">Tall enough</span>
+            </div>
+            <div class="stat-bar-track"><div class="stat-bar-fill" data-width="0.78"></div></div>
+          </div>
+
+          <div class="stat-bar-wrap">
+            <div class="stat-bar-header">
+              <span class="stat-bar-name">SLEEP SCHEDULE</span>
+              <span class="stat-bar-val">2 AM — "just one more episode"</span>
+            </div>
+            <div class="stat-bar-track"><div class="stat-bar-fill" data-width="0.35"></div></div>
+          </div>
+
+          <div class="stat-bar-wrap">
+            <div class="stat-bar-header">
+              <span class="stat-bar-name">COFFEE CONSUMPTION</span>
+              <span class="stat-bar-val">Dangerously high / MAX</span>
+            </div>
+            <div class="stat-bar-track"><div class="stat-bar-fill" data-width="0.97"></div></div>
+          </div>
+
+          <div class="stat-bar-wrap">
+            <div class="stat-bar-header">
+              <span class="stat-bar-name">LOVABILITY INDEX</span>
+              <span class="stat-bar-val">96 / 100</span>
+            </div>
+            <div class="stat-bar-track"><div class="stat-bar-fill" data-width="0.96"></div></div>
+          </div>
+
+          <div class="stat-bar-wrap">
+            <div class="stat-bar-header">
+              <span class="stat-bar-name">EMOTIONAL AVAILABILITY</span>
+              <span class="stat-bar-val">Improving (work in progress)</span>
+            </div>
+            <div class="stat-bar-track"><div class="stat-bar-fill" data-width="0.71"></div></div>
+          </div>
+
+          <div class="stat-bar-wrap" style="margin-bottom: 0;">
+            <div class="stat-bar-header">
+              <span class="stat-bar-name">TACO ENTHUSIASM</span>
+              <span class="stat-bar-val">Off the charts / CRITICAL</span>
+            </div>
+            <div class="stat-bar-track"><div class="stat-bar-fill" data-width="1.0"></div></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="neon-divider"></div>
+
+  <!-- ===================== TESTIMONIALS ===================== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header anim-fade-up">
+        <span class="label">Social Proof</span>
+        <h2 class="headline mt-sm">What People Are Saying</h2>
+        <p>100% real reviews from real people who know me personally and were not paid.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+
+        <div class="card card-glow-yellow anim-fade-up delay-1" style="--card-glow-yellow: rgba(255,215,0,0.1);">
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">"He bought me tacos once. Didn't even make a big deal about it. Just showed up with tacos. 10/10, no notes."</p>
+          <div style="border-top: 1px solid var(--card-border); padding-top: 14px;">
+            <div style="font-weight: 600; font-size: 0.9rem;">Sofia M.</div>
+            <div style="color: var(--text3); font-size: 0.8rem;">Best Friend (verified)</div>
+          </div>
+        </div>
+
+        <div class="card card-glow-pink anim-fade-up delay-2">
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">"He finally learned to put the toilet seat down. Growth is possible. I'm proud of him. This is my official endorsement."</p>
+          <div style="border-top: 1px solid var(--card-border); padding-top: 14px;">
+            <div style="font-weight: 600; font-size: 0.9rem;">Mom</div>
+            <div style="color: var(--text3); font-size: 0.8rem;">Lifelong Stakeholder</div>
+          </div>
+        </div>
+
+        <div class="card card-glow-cyan anim-fade-up delay-3">
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+          <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">"Outstanding energy. Will listen to your problems and actually remember the details. Would recommend 8/10 times. The missing point is for the music opinions."</p>
+          <div style="border-top: 1px solid var(--card-border); padding-top: 14px;">
+            <div style="font-weight: 600; font-size: 0.9rem;">Marco D.</div>
+            <div style="color: var(--text3); font-size: 0.8rem;">Roommate, Former Spotify Victim</div>
+          </div>
+        </div>
+
+        <div class="card anim-fade-up delay-4">
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">"Calls me by my full name. Remembers my birthday. Has never once tried to skip a walk. He is my person. I am his dog."</p>
+          <div style="border-top: 1px solid var(--card-border); padding-top: 14px;">
+            <div style="font-weight: 600; font-size: 0.9rem;">Mango</div>
+            <div style="color: var(--text3); font-size: 0.8rem;">The Dog (dictated, not read)</div>
+          </div>
+        </div>
+
+        <div class="card card-glow-purple anim-fade-up delay-5" style="grid-column: span 1;">
+          <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p style="color: var(--text); font-size: 0.95rem; line-height: 1.7; margin-bottom: 16px;">"Made me watch a 3-hour movie I said I didn't want to watch. I cried twice. He was right. I will never admit this to his face."</p>
+          <div style="border-top: 1px solid var(--card-border); padding-top: 14px;">
+            <div style="font-weight: 600; font-size: 0.9rem;">Anonymous</div>
+            <div style="color: var(--text3); font-size: 0.8rem;">Coworker (identity protected)</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CTA BANNER ===================== -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="card text-center anim-fade-up" style="background: linear-gradient(135deg, rgba(255,45,120,0.08), rgba(177,78,255,0.08)); border-color: rgba(177,78,255,0.2); padding: 48px 32px;">
+        <span class="label mb-sm" style="display:block;">Limited Availability</span>
+        <h2 class="headline mb-md">Ready to Apply?</h2>
+        <p style="color: var(--text2); max-width: 480px; margin: 0 auto 28px;">Applications are reviewed on a rolling basis. Decisions are made within 3–5 business seconds of receipt.</p>
+        <div class="flex-center gap-md" style="flex-wrap: wrap;">
+          <a href="apply.html" class="btn btn-primary btn-lg">Start Application</a>
+          <a href="about.html" class="btn btn-outline">Take the Quiz First</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page-wrap -->
+
+<!-- FOOTER -->
+<footer class="footer content-wrap">
+  <div class="container">
+    <p>Made with way too much thought &bull; <a href="admin.html" style="color: var(--text3);">&#9679;</a></p>
+    <p style="margin-top: 6px;"><a href="apply.html">Apply</a> &bull; <a href="waitlist.html">Waitlist</a> &bull; <a href="about.html">About</a></p>
+  </div>
+</footer>
+
+<script>
+  function toggleNav() {
+    document.getElementById('mobileNav').classList.toggle('open');
+  }
+
+  // Animate stat bars on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const fills = e.target.querySelectorAll('.stat-bar-fill');
+        fills.forEach(f => {
+          const w = parseFloat(f.dataset.width || 1);
+          f.style.transform = 'scaleX(0)';
+          f.style.background = `linear-gradient(90deg, var(--pink), var(--purple))`;
+          setTimeout(() => { f.classList.add('animated'); }, 100);
+        });
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.stat-bar-fill').forEach(el => {
+    const w = parseFloat(el.dataset.width || 1);
+    el.style.transformOrigin = 'left';
+    el.style.transform = 'scaleX(0)';
+    // apply specific width via gradient trick
+    el.parentElement.style.setProperty('--bar-w', w);
+  });
+
+  const statsCard = document.querySelector('.stat-bar-fill')?.closest('.card');
+  if (statsCard) observer.observe(statsCard);
+
+  // Custom bar widths
+  document.querySelectorAll('.stat-bar-fill').forEach(el => {
+    const w = parseFloat(el.dataset.width || 1);
+    el.style.width = (w * 100) + '%';
+  });
+</script>
+</body>
+</html>

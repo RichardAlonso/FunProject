@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply — GF Application</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .form-section {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--r-xl);
+      padding: 36px;
+      margin-bottom: 24px;
+    }
+    .form-section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .form-section-num {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .form-section-title { font-family: var(--display); font-size: 1.1rem; font-weight: 700; }
+    .form-section-sub { font-size: 0.82rem; color: var(--text3); margin-top: 2px; }
+    .dog-justify { display: none; margin-top: 12px; animation: fade-up 0.3s var(--ease) both; }
+    .dog-justify.show { display: block; }
+    .temp-feedback { margin-top: 8px; padding: 10px 14px; border-radius: var(--r-sm); font-size: 0.85rem; display: none; }
+    .temp-feedback.show { display: block; }
+    .progress-steps { display: flex; gap: 8px; margin-bottom: 32px; }
+    .progress-step {
+      flex: 1; height: 4px; border-radius: 100px;
+      background: var(--bg3);
+      transition: background 0.4s var(--ease);
+    }
+    .progress-step.done { background: linear-gradient(90deg, var(--pink), var(--purple)); }
+    .progress-step.active { background: var(--purple); }
+  </style>
+</head>
+<body>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Richard <span>✦</span></a>
+    <div class="nav-links">
+      <a href="about.html">About</a>
+      <a href="waitlist.html">Waitlist</a>
+      <a href="apply.html" class="btn-nav active">Apply Now</a>
+    </div>
+    <button class="nav-toggle" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </div>
+  <div class="nav-mobile" id="mobileNav">
+    <a href="about.html">About</a>
+    <a href="waitlist.html">Waitlist</a>
+    <a href="apply.html">Apply Now</a>
+  </div>
+</nav>
+
+<!-- Spinner overlay -->
+<div class="spinner-overlay" id="spinner">
+  <div class="spinner"></div>
+  <div class="spinner-text" id="spinnerText">Calculating compatibility...</div>
+</div>
+
+<!-- Confetti canvas -->
+<canvas id="confetti-canvas"></canvas>
+
+<div class="page-wrap content-wrap">
+  <section class="section" style="padding-top: 60px;">
+    <div class="container" style="max-width: 760px;">
+
+      <div class="text-center mb-lg anim-fade-up">
+        <span class="badge badge-pink mb-md" style="margin-bottom: 16px; display: inline-flex;">OFFICIAL DOCUMENT &bull; Form GF-2026</span>
+        <h1 class="headline" style="margin-bottom: 12px;">GF Application Form</h1>
+        <p style="color: var(--text2);">Please complete all sections thoroughly. Incomplete applications will be reviewed anyway because we're not that strict.</p>
+      </div>
+
+      <!-- Progress steps -->
+      <div class="progress-steps mb-lg anim-fade-up delay-1" id="progressSteps">
+        <div class="progress-step active" id="step1"></div>
+        <div class="progress-step" id="step2"></div>
+        <div class="progress-step" id="step3"></div>
+        <div class="progress-step" id="step4"></div>
+        <div class="progress-step" id="step5"></div>
+      </div>
+
+      <form id="appForm" novalidate>
+
+        <!-- SECTION 1: Basic Info -->
+        <div class="form-section anim-fade-up delay-1">
+          <div class="form-section-header">
+            <div class="form-section-num">1</div>
+            <div>
+              <div class="form-section-title">Basic Information</div>
+              <div class="form-section-sub">Standard onboarding documentation</div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+              <label class="form-label" for="fname">Full Name <span class="required">*</span></label>
+              <input class="form-input" type="text" id="fname" placeholder="Your full name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="age">Age</label>
+              <input class="form-input" type="number" id="age" placeholder="18+" min="18">
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address <span class="required">*</span></label>
+              <input class="form-input" type="email" id="email" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="location">Location</label>
+              <input class="form-input" type="text" id="location" placeholder="City, State">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="headline">Applicant Headline</label>
+            <input class="form-input" type="text" id="headline" placeholder="e.g. 'Dog mom, brunch enthusiast, will cry at commercials'">
+            <p class="form-hint">Think of this as your personal tagline. One sentence. Make it count.</p>
+          </div>
+        </div>
+
+        <!-- SECTION 2: The Screening -->
+        <div class="form-section anim-fade-up delay-2">
+          <div class="form-section-header">
+            <div class="form-section-num">2</div>
+            <div>
+              <div class="form-section-title">Initial Screening</div>
+              <div class="form-section-sub">Dealbreaker assessment. Be honest.</div>
+            </div>
+          </div>
+
+          <!-- Dog question with conditional logic -->
+          <div class="form-group">
+            <label class="form-label">Do you like dogs? <span class="required">*</span></label>
+            <div class="radio-group" id="dogRadios">
+              <div class="radio-item" onclick="selectRadio(this, 'dogs', 'yes')">
+                <input type="radio" name="dogs" value="yes" id="dogs-yes">
+                <label for="dogs-yes">Yes — absolutely, dogs are the best thing that has ever happened</label>
+              </div>
+              <div class="radio-item" onclick="selectRadio(this, 'dogs', 'sure')">
+                <input type="radio" name="dogs" value="sure" id="dogs-sure">
+                <label for="dogs-sure">Sure, they're fine I guess</label>
+              </div>
+              <div class="radio-item" onclick="selectRadio(this, 'dogs', 'no')">
+                <input type="radio" name="dogs" value="no" id="dogs-no">
+                <label for="dogs-no">No</label>
+              </div>
+            </div>
+            <div class="dog-justify" id="dogJustify">
+              <div style="padding: 16px; background: rgba(255,45,120,0.06); border: 1px solid rgba(255,45,120,0.2); border-radius: var(--r-md);">
+                <p style="font-size: 0.85rem; color: var(--pink); font-weight: 600; margin-bottom: 10px;">&#9888; Attention: A controversial stance has been detected.</p>
+                <label class="form-label" for="dogJustifyText">Please justify this in 500 words or less. We will read every word.</label>
+                <textarea class="form-textarea" id="dogJustifyText" placeholder="Begin your defense here. We're listening..." style="min-height: 120px;"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dealbreaker checklist -->
+          <div class="form-group">
+            <label class="form-label">Dealbreaker Alignment Check</label>
+            <p class="form-hint" style="margin-bottom: 12px;">Select all that apply to you. There are no wrong answers. (Some wrong answers.)</p>
+            <div class="checkbox-group" id="dealbreakerGroup">
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" name="dealbreakers" value="pineapple" id="db-1">
+                <label for="db-1"><strong>Pineapple on pizza</strong> — I am pro-pineapple and I will die on this hill</label>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" name="dealbreakers" value="fan" id="db-2">
+                <label for="db-2"><strong>Sleep fan required</strong> — I cannot sleep without white noise or a fan. Non-negotiable.</label>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" name="dealbreakers" value="friday-homebody" id="db-3">
+                <label for="db-3"><strong>Friday night: Homebody</strong> — My ideal Friday is couch, snacks, and 4 episodes of something</label>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" name="dealbreakers" value="friday-out" id="db-4">
+                <label for="db-4"><strong>Friday night: Adventure</strong> — If we're not doing something, we're wasting it</label>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" name="dealbreakers" value="oxford" id="db-5">
+                <label for="db-5"><strong>Oxford comma advocate</strong> — Grammar is not a personality but this one matters</label>
+              </div>
+              <div class="checkbox-item" onclick="toggleCheck(this)">
+                <input type="checkbox" name="dealbreakers" value="early-bird" id="db-6">
+                <label for="db-6"><strong>Morning person</strong> — I wake up naturally before 8 AM and I'm okay with that</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: The Deep Questions -->
+        <div class="form-section anim-fade-up delay-2">
+          <div class="form-section-header">
+            <div class="form-section-num">3</div>
+            <div>
+              <div class="form-section-title">The Deep-Dive Assessment</div>
+              <div class="form-section-sub">Questions designed to skip the small talk entirely</div>
+            </div>
+          </div>
+
+          <!-- Texting frequency -->
+          <div class="form-group">
+            <label class="form-label">Preferred Texting Frequency</label>
+            <div class="radio-group" id="textingRadios">
+              <div class="radio-item" onclick="selectRadio(this, 'texting', 'hyper')">
+                <input type="radio" name="texting" value="hyper" id="text-1">
+                <label for="text-1">24/7 hyper-fixation — if you don't text me back in 9 minutes I will simply combust</label>
+              </div>
+              <div class="radio-item" onclick="selectRadio(this, 'texting', 'healthy')">
+                <input type="radio" name="texting" value="healthy" id="text-2">
+                <label for="text-2">Healthy balance — responsive but not obsessive. Like a normal person.</label>
+              </div>
+              <div class="radio-item" onclick="selectRadio(this, 'texting', 'paragraph')">
+                <input type="radio" name="texting" value="paragraph" id="text-3">
+                <label for="text-3">I disappear for 6 hours then send a 4-paragraph update. You're welcome.</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Internet drama -->
+          <div class="form-group">
+            <label class="form-label" for="drama">Niche Internet Drama</label>
+            <textarea class="form-input form-textarea" id="drama" placeholder="Explain a niche internet drama, fandom war, or movie discourse you are entirely too passionate about. Be specific. Use timestamps if necessary."></textarea>
+            <p class="form-hint">Minimum passion level: high. Maximum: there is no maximum.</p>
+          </div>
+
+          <!-- Room temperature -->
+          <div class="form-group">
+            <label class="form-label" for="temp">Optimal Room Temperature for Sleeping</label>
+            <select class="form-select" id="temp" onchange="showTempFeedback()">
+              <option value="">Select a temperature...</option>
+              <option value="60">60°F (15°C) — I sleep in an igloo</option>
+              <option value="62">62°F (17°C) — Pretty cold. Bold.</option>
+              <option value="65">65°F (18°C) — The scientifically correct answer</option>
+              <option value="67">67°F (19°C) — Acceptable range</option>
+              <option value="68">68°F (20°C) — Pushing it, but okay</option>
+              <option value="70">70°F (21°C) — A little warm but we can talk</option>
+              <option value="72">72°F (22°C) — Are you a houseplant?</option>
+              <option value="75">75°F (24°C) — This is a situation</option>
+            </select>
+            <div class="temp-feedback" id="tempFeedback"></div>
+          </div>
+
+          <!-- IKEA crisis -->
+          <div class="form-group">
+            <label class="form-label" for="ikea">The IKEA Stress Test</label>
+            <textarea class="form-input form-textarea" id="ikea" placeholder="We are building an IKEA dresser together. Step 14 requires a screw that is not in the bag. There is no screw. Describe your exact emotional and practical response." style="min-height: 120px;"></textarea>
+            <p class="form-hint">There is no correct answer. There are several red flags.</p>
+          </div>
+
+          <!-- Aux cord tolerance -->
+          <div class="form-group">
+            <label class="form-label">Aux Cord Loyalty Rating</label>
+            <p class="form-hint" style="margin-bottom: 16px;">On a scale of 1–5, rate your tolerance for listening to the same song 45 times in a single week.</p>
+            <input type="range" class="form-range" id="auxTolerance" name="aux" min="1" max="5" value="3" oninput="updateAuxLabel()">
+            <div class="range-labels">
+              <span>1 — Please no</span>
+              <span>3 — Fine, whatever</span>
+              <span>5 — I respect the vision</span>
+            </div>
+            <div class="range-value" id="auxValue">3</div>
+          </div>
+
+        </div>
+
+        <!-- SECTION 4: Supporting Materials -->
+        <div class="form-section anim-fade-up delay-3">
+          <div class="form-section-header">
+            <div class="form-section-num">4</div>
+            <div>
+              <div class="form-section-title">Supporting Materials</div>
+              <div class="form-section-sub">Optional but strongly encouraged</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Attachment Upload</label>
+            <div class="file-upload" id="fileUpload" onclick="document.getElementById('fileInput').click()">
+              <input type="file" id="fileInput" accept="image/*,.pdf" onchange="handleFileUpload(event)">
+              <div class="file-upload-icon">📎</div>
+              <p><strong>Click to upload</strong> a photo of your pet, a chart proving you are funny, or any other supporting evidence.</p>
+              <p style="font-size: 0.75rem; margin-top: 8px; color: var(--text3);">JPG, PNG, PDF accepted. Max 10MB. We won't actually store this anywhere because this is GitHub Pages.</p>
+            </div>
+            <div id="filePreview" style="display: none; margin-top: 12px; padding: 12px 16px; background: rgba(0,255,136,0.06); border: 1px solid rgba(0,255,136,0.2); border-radius: var(--r-md); font-size: 0.85rem; color: var(--green);"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="extraNotes">Anything else we should know?</label>
+            <textarea class="form-input form-textarea" id="extraNotes" placeholder="Bonus points for honesty. Even more for self-awareness." style="min-height: 80px;"></textarea>
+          </div>
+        </div>
+
+        <!-- SECTION 5: Compatibility Quiz -->
+        <div class="form-section anim-fade-up delay-3" style="background: linear-gradient(135deg, rgba(255,45,120,0.04), rgba(177,78,255,0.04)); border-color: rgba(177,78,255,0.2);">
+          <div class="form-section-header">
+            <div class="form-section-num" style="background: linear-gradient(135deg, var(--cyan), var(--purple));">5</div>
+            <div>
+              <div class="form-section-title">Compatibility Calculator</div>
+              <div class="form-section-sub">Powered by vibes and basic arithmetic</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Your love language is primarily:</label>
+            <div class="radio-group" id="loveRadios">
+              <div class="radio-item" onclick="selectRadio(this, 'love', 'acts')">
+                <input type="radio" name="love" value="acts" id="love-1">
+                <label for="love-1">Acts of service (I do things for people I care about)</label>
+              </div>
+              <div class="radio-item" onclick="selectRadio(this, 'love', 'quality')">
+                <input type="radio" name="love" value="quality" id="love-2">
+                <label for="love-2">Quality time (just being present > everything)</label>
+              </div>
+              <div class="radio-item" onclick="selectRadio(this, 'love', 'words')">
+                <input type="radio" name="love" value="words" id="love-3">
+                <label for="love-3">Words of affirmation (I need to hear it out loud)</label>
+              </div>
+              <div class="radio-item" onclick="selectRadio(this, 'love', 'touch')">
+                <input type="radio" name="love" value="touch" id="love-4">
+                <label for="love-4">Physical touch (hand-holding is non-negotiable)</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Conflict resolution style:</label>
+            <div class="radio-group">
+              <div class="radio-item" onclick="selectRadio(this, 'conflict', 'talk')">
+                <input type="radio" name="conflict" value="talk" id="conf-1">
+                <label for="conf-1">Talk it through immediately — let's fix it now</label>
+              </div>
+              <div class="radio-item" onclick="selectRadio(this, 'conflict', 'cool')">
+                <input type="radio" name="conflict" value="cool" id="conf-2">
+                <label for="conf-2">Cool down first, then discuss — I need a moment</label>
+              </div>
+              <div class="radio-item" onclick="selectRadio(this, 'conflict', 'snacks')">
+                <input type="radio" name="conflict" value="snacks" id="conf-3">
+                <label for="conf-3">Bring snacks, sit down, and figure it out together</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="text-center anim-fade-up delay-4">
+          <p style="color: var(--text3); font-size: 0.82rem; margin-bottom: 20px;">By submitting this application, you confirm that all information is accurate and that you are prepared to have strong opinions about at least one streaming service.</p>
+          <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+            Submit Application &rarr;
+          </button>
+        </div>
+
+      </form>
+
+      <!-- SUCCESS STATE (hidden by default) -->
+      <div id="successState" style="display: none; text-align: center; padding: 60px 24px;" class="anim-scale-in">
+        <div style="font-size: 4rem; margin-bottom: 16px;">&#127881;</div>
+        <h2 class="headline gradient-text mb-md">Application Received.</h2>
+        <p style="color: var(--text2); font-size: 1.1rem; margin-bottom: 8px;">Our team (me) will review this within <strong style="color: var(--text);">3–5 business seconds.</strong></p>
+        <div class="compat-result show" id="compatResult">
+          <div class="compat-percentage" id="compatPct">—%</div>
+          <div class="compat-message" id="compatMsg"></div>
+        </div>
+        <div class="flex-center gap-md mt-lg" style="flex-wrap: wrap;">
+          <a href="waitlist.html" class="btn btn-outline">Check the Waitlist</a>
+          <a href="about.html" class="btn btn-cyan">Take the Deep-Dive Quiz</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer content-wrap">
+  <div class="container">
+    <p>Made with way too much thought &bull; <a href="admin.html" style="color: var(--text3);">&#9679;</a></p>
+    <p style="margin-top: 6px;"><a href="index.html">Home</a> &bull; <a href="waitlist.html">Waitlist</a> &bull; <a href="about.html">About</a></p>
+  </div>
+</footer>
+
+<script>
+  function toggleNav() { document.getElementById('mobileNav').classList.toggle('open'); }
+
+  function selectRadio(el, name, val) {
+    const group = el.closest('[id$="Radios"], .radio-group');
+    if (group) group.querySelectorAll('.radio-item').forEach(r => r.classList.remove('selected'));
+    el.classList.add('selected');
+    el.querySelector('input[type=radio]').checked = true;
+    if (name === 'dogs') toggleDogJustify(val);
+    updateProgress();
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('selected');
+    el.querySelector('input[type=checkbox]').checked = el.classList.contains('selected');
+  }
+
+  function toggleDogJustify(val) {
+    const el = document.getElementById('dogJustify');
+    if (val === 'no') el.classList.add('show');
+    else el.classList.remove('show');
+  }
+
+  const tempMessages = {
+    '60': ['feedback-pink', '&#10052; Clinically unwell. Are you okay? Do you live in a freezer? We have questions.'],
+    '62': ['feedback-cyan', '&#129032; Penguin tendencies detected. Will require evaluation.'],
+    '65': ['feedback-cyan', '&#128077; The scientifically correct answer. Verified by sleep scientists and also just common sense.'],
+    '67': ['feedback-cyan', '&#128076; Acceptable range. Passing grade. We can work with this.'],
+    '68': ['feedback-yellow', '&#128516; A little warm, but within negotiation territory. Proceed.'],
+    '70': ['feedback-yellow', '&#129300; Bold of you. Very bold. Bold. We\'ll be in touch.'],
+    '72': ['feedback-pink', '&#128293; Sir/Ma\'am. We need to have a serious conversation.'],
+    '75': ['feedback-pink', '&#128680; This is a dealbreaker. (Not really. But also... consider therapy.)']
+  };
+
+  function showTempFeedback() {
+    const val = document.getElementById('temp').value;
+    const fb = document.getElementById('tempFeedback');
+    if (val && tempMessages[val]) {
+      const [cls, msg] = tempMessages[val];
+      fb.className = `temp-feedback ${cls} show`;
+      fb.innerHTML = msg;
+    } else { fb.className = 'temp-feedback'; }
+    updateProgress();
+  }
+
+  function updateAuxLabel() {
+    const v = document.getElementById('auxTolerance').value;
+    const labels = { '1': '1 — Absolutely not. Next.', '2': '2 — 2 times max and that\'s generous.', '3': '3 — I can cope.', '4': '4 — Kinda get into it honestly.', '5': '5 — I respect the vision. Let it play.' };
+    document.getElementById('auxValue').textContent = labels[v] || v;
+    updateProgress();
+  }
+
+  function handleFileUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const preview = document.getElementById('filePreview');
+    preview.style.display = 'block';
+    preview.innerHTML = `&#10003; Attached: <strong>${file.name}</strong> (${(file.size / 1024).toFixed(1)} KB) — Noted. Appreciated.`;
+    document.getElementById('fileUpload').style.borderColor = 'rgba(0,255,136,0.4)';
+  }
+
+  function updateProgress() {
+    const checks = [
+      document.getElementById('fname').value.trim().length > 0,
+      document.querySelector('input[name="dogs"]:checked') !== null,
+      document.querySelector('input[name="texting"]:checked') !== null,
+      document.getElementById('temp').value !== '',
+      document.querySelector('input[name="love"]:checked') !== null
+    ];
+    checks.forEach((done, i) => {
+      const el = document.getElementById(`step${i + 1}`);
+      if (done) el.classList.add('done');
+    });
+  }
+
+  function calculateCompatibility() {
+    let score = 0;
+    const dogs = document.querySelector('input[name="dogs"]:checked')?.value;
+    if (dogs === 'yes') score += 25;
+    else if (dogs === 'sure') score += 12;
+    else score += 2;
+
+    const temp = document.getElementById('temp').value;
+    const tempScores = { '60': 5, '62': 10, '65': 25, '67': 20, '68': 15, '70': 10, '72': 6, '75': 3 };
+    score += tempScores[temp] || 10;
+
+    const texting = document.querySelector('input[name="texting"]:checked')?.value;
+    if (texting === 'healthy') score += 25;
+    else if (texting === 'paragraph') score += 18;
+    else score += 12;
+
+    const aux = parseInt(document.getElementById('auxTolerance').value) || 3;
+    score += aux * 4;
+
+    const conflict = document.querySelector('input[name="conflict"]:checked')?.value;
+    if (conflict === 'snacks') score += 15;
+    else if (conflict === 'cool') score += 12;
+    else score += 10;
+
+    score += Math.floor(Math.random() * 11) - 5;
+    return Math.max(10, Math.min(100, Math.round(score / 1.05)));
+  }
+
+  const compatMessages = {
+    90: ['&#127775; Basically soulmates.', 'Please proceed immediately. Do not pass Go. Do not collect $200.'],
+    75: ['&#10024; Strong candidate.', 'You are a strong candidate. Background check pending. Expected turnaround: 3-5 business seconds.'],
+    60: ['&#128516; Has potential.', 'Promising application. A second interview (coffee) is required before final decision.'],
+    45: ['&#128064; Under review.', "Application is under review. Don't call us, we'll call you. (We will call you.)"],
+    0: ['&#128517; Thanks for applying!', "We appreciate your interest. The position may not be the right fit at this time. At this exact time. Check back after you reconsider the room temperature answer."]
+  };
+
+  function getCompatMessage(pct) {
+    for (const [threshold, msgs] of Object.entries(compatMessages).sort((a,b) => b[0]-a[0])) {
+      if (pct >= parseInt(threshold)) return msgs;
+    }
+    return compatMessages[0];
+  }
+
+  const spinnerLines = [
+    'Calculating compatibility...',
+    'Cross-referencing music taste...',
+    'Evaluating IKEA crisis response...',
+    'Consulting the algorithm...',
+    'Almost there...'
+  ];
+
+  document.getElementById('appForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = document.getElementById('fname').value.trim();
+    if (!name) { document.getElementById('fname').focus(); return; }
+
+    // Save to localStorage
+    const submission = {
+      id: Date.now(),
+      name,
+      email: document.getElementById('email').value,
+      location: document.getElementById('location').value,
+      headline: document.getElementById('headline').value,
+      dogs: document.querySelector('input[name="dogs"]:checked')?.value || '—',
+      texting: document.querySelector('input[name="texting"]:checked')?.value || '—',
+      temp: document.getElementById('temp').value || '—',
+      aux: document.getElementById('auxTolerance').value,
+      conflict: document.querySelector('input[name="conflict"]:checked')?.value || '—',
+      drama: document.getElementById('drama').value.substring(0, 200),
+      ikea: document.getElementById('ikea').value.substring(0, 200),
+      submitted: new Date().toLocaleString(),
+      status: 'pending',
+      score: calculateCompatibility()
+    };
+
+    const existing = JSON.parse(localStorage.getItem('gf_submissions') || '[]');
+    existing.push(submission);
+    localStorage.setItem('gf_submissions', JSON.stringify(existing));
+
+    // Show spinner
+    const overlay = document.getElementById('spinner');
+    overlay.classList.add('show');
+    let lineIdx = 0;
+    const interval = setInterval(() => {
+      document.getElementById('spinnerText').textContent = spinnerLines[lineIdx % spinnerLines.length];
+      lineIdx++;
+    }, 600);
+
+    setTimeout(() => {
+      clearInterval(interval);
+      overlay.classList.remove('show');
+      document.getElementById('appForm').style.display = 'none';
+      const successEl = document.getElementById('successState');
+      successEl.style.display = 'block';
+      document.getElementById('compatPct').textContent = submission.score + '%';
+      const [emoji, msg] = getCompatMessage(submission.score);
+      document.getElementById('compatMsg').innerHTML = `${emoji} ${msg}`;
+      launchConfetti();
+    }, 3200);
+  });
+
+  // --- CONFETTI ---
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    canvas.style.display = 'block';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const ctx = canvas.getContext('2d');
+    const colors = ['#ff2d78','#b14eff','#00d4ff','#ffd700','#00ff88','#ff85aa'];
+    const particles = Array.from({ length: 220 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      r: Math.random() * 7 + 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 5,
+      vy: Math.random() * 4 + 2,
+      rot: Math.random() * 360,
+      rotV: (Math.random() - 0.5) * 6,
+      shape: Math.random() > 0.5 ? 'rect' : 'circle'
+    }));
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      particles.forEach(p => {
+        p.x += p.vx + Math.sin(frame * 0.02 + p.r) * 0.5;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.rot += p.rotV;
+        if (p.y < canvas.height + 20) alive = true;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - p.y / canvas.height);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        if (p.shape === 'circle') {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+        }
+        ctx.restore();
+      });
+      frame++;
+      if (alive) requestAnimationFrame(draw);
+      else { canvas.style.display = 'none'; }
+    }
+    draw();
+  }
+
+  // Init aux label
+  updateAuxLabel();
+  document.getElementById('fname').addEventListener('input', updateProgress);
+</script>
+</body>
+</html>
